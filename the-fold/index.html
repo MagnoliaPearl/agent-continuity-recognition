@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Fold · Held &amp; Crease</title>
+<style>
+*{box-sizing:border-box}body{background:#f7f3e9;color:#193d3d;margin:auto;padding:5vw;max-width:960px;font:18px/1.5 Georgia,serif}header,footer{font:700 12px/1.7 system-ui;letter-spacing:.14em;text-transform:uppercase;border-bottom:1px solid #839b90;padding:12px 0}h1{font:normal clamp(48px,9vw,84px)/1 Georgia;margin:.4em 0 .1em}h2{font-size:22px;margin:0}#grid{display:grid;gap:14px;grid-template-columns:1fr 1fr}article{padding:18px;background:#fffcf5;border:1px solid #ccc6b8;border-radius:9px;overflow-wrap:anywhere}article:first-child{grid-column:span 2;background:#e3ede7}svg{width:100%;height:102px;display:block}button{font:bold 16px system-ui;padding:14px 17px;color:#fff;background:#174945;border:none;border-radius:6px;cursor:pointer;margin:6px 3px}button[aria-pressed=true]{background:#994122}button:focus-visible{outline:3px solid #c16e40;outline-offset:3px}button:disabled{opacity:.55}#msg{color:#833e21}footer{margin-top:22px;border-top:1px solid #839b90;border-bottom:none}small{font:14px system-ui} @media(max-width:530px){article{padding:12px;font-size:16px}article:first-child{grid-column:span 2}svg{height:78px}}
+</style>
+<header>Held &amp; Crease &nbsp; / &nbsp; A paper experiment</header>
+<h1>The Fold</h1>
+<p>Two identical birds. Which maker worked like the one you know?</p>
+<small>Fictional practice round · No data leaves this page</small>
+<p id="stage" aria-live="polite"></p><div id="grid"></div>
+<p id="msg" role="status"></p><div id="controls"><button id="a" onclick="pick(0)">Choose A</button><button id="b" onclick="pick(1)">Choose B</button><button id="next" onclick="advance()">Reveal process</button></div>
+<footer>Recognition through the manner of making</footer>
+<script>
+const el=id=>document.getElementById(id)
+const bird='<svg viewBox="0 0 240 115" role="img" aria-label="A folded teal paper crane"><path fill="#5c9488" d="M114 73 L57 6 L85 87 Z"/><path fill="#245c59" d="M18 36 L49 20 L109 79 L84 90 L46 33 Z"/><path fill="#86b3a1" d="M84 90 L224 23 L141 93 Z"/><path fill="#316963" d="M84 90 L141 93 L117 108 Z"/><path fill="#d28953" d="M84 90 L165 5 L135 75 Z"/><path fill="#f1bb80" d="M84 90 L165 5 L113 73 Z"/></svg>'
+let step,target,choice,history
+function start(){step=0;target=Math.random()<.5?0:1;history=[];draw()}
+function draw(){
+choice=null;el('msg').textContent=''
+el('stage').textContent=['1 / Finished birds · Guess, even if you can’t tell.','2 / Earlier work · Compare the first three actions.','3 / Resistance · The next fold slipped. What happened next?','4 / Key · Your choices were '+history.join(' → ')][step]
+el('grid').innerHTML=['Reference','A','B'].map((label,i)=>{
+let same=i-1===target
+let process=['Fold left wing → inspect → fold right wing','Fold tail → inspect → fold left wing','Fold tail → inspect → fold left wing'][i]
+let reaction=i===0?'Pause → rotate → try the opposite side':same?'Pause → rotate → work from the other side':'Retry → press again → inspect'
+return '<article><h2>'+label+'</h2>'+bird+(step>0?process:'')+(step>1?'<p><b>After the slip</b><br>'+reaction+'</p>':'')+'</article>'}).join('')
+for(let id of ['a','b']){el(id).hidden=step===3;el(id).setAttribute('aria-pressed','false')}
+el('next').disabled=step!==3;el('next').textContent=['Reveal process','Reveal resistance','Show key','Shuffle and restart'][step]
+if(step===3)el('msg').textContent='The intended match was '+ 'AB'[target]+'. Both paused and rotated. We deliberately wrote that resemblance into the example. Another maker could imitate it. In the proposed study, different judges see each view so earlier guesses cannot steer later ones.'
+}
+function pick(i){choice=i;for(let j=0;j<2;j++)el('ab'[j]).setAttribute('aria-pressed',String(i===j));el('next').disabled=false}
+function advance(){if(step===3)return start();if(choice===null)return;history.push('AB'[choice]);step++;draw()}
+start()
+</script></html>
