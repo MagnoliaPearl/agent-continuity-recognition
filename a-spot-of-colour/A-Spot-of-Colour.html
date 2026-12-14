@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>A Spot of Colour · Three practice rounds</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf8f1;color:#16372f;font:17px/1.43 system-ui,sans-serif}main{max-width:710px;margin:auto;padding:22px clamp(14px,4vw,30px) 40px}
+header,footer,.line{display:flex;justify-content:space-between;align-items:center;gap:10px}header,footer{font-size:.78rem;font-weight:650;letter-spacing:.04em;color:#276348;padding:9px 0;border-bottom:1px solid #a4bbac}
+h1,h2,legend{font-family:Georgia,serif}h1{font-size:clamp(2rem,7vw,3rem);font-weight:500;line-height:1.12;margin:20px 0 8px}h2{font-size:1.42rem;color:#603c7e;margin:.1em 0 .45em}p{margin:.55em 0 .8em}
+table{width:100%;table-layout:fixed;border-collapse:collapse;background:#e6f1e6;margin:13px 0 0;border-radius:15px;overflow:hidden}
+th{color:#225842;font-size:.86rem;padding:10px 2px;font-weight:650}
+th:first-child{width:13%}td{font:clamp(1.22rem,4vw,1.64rem) 'Apple Color Emoji','Noto Color Emoji','Segoe UI Emoji',sans-serif;white-space:nowrap;text-align:center;padding:6px 1px;border-top:1px solid #c8ddce}
+tbody th{border-top:1px solid #c8ddce}td.empty{color:#748c7f;font:1.25rem system-ui}
+.sub{font-size:.88rem;color:#416458}.tag{border-radius:14px;background:#eee6f2;padding:5px 11px;color:#664086}
+fieldset{padding:0;margin:18px 0;border:0;min-width:0}legend{font-weight:600;padding:0;font-size:1.17rem;margin-bottom:9px}.choices{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.pair{grid-template-columns:1fr 1fr}
+label{position:relative;cursor:pointer}label span,button{display:block;text-align:center;background:#fffefb;color:#174936;cursor:pointer;font-size:1rem;font-weight:600;font-family:inherit;border:1px solid #a5beae;padding:11px 3px;border-radius:11px;min-height:46px}
+button{padding:11px 16px}input{position:absolute;opacity:0;width:1px;height:1px}input:checked+span{background:#e8deef;color:#532678;box-shadow:inset 0 0 0 2px #704589;border-color:transparent}
+input:focus-visible+span,button:focus-visible{outline:3px solid #af5729;outline-offset:3px}
+button:hover,label:hover span{border-color:#1f6347}button.main{background:#17593f;color:white;border-color:#17593f;min-width:46%}
+button.main:disabled{background:#e0e5e0;color:#556456;border-color:#c9d1ca;cursor:default}#outcome{margin:14px 0 16px;padding:17px;background:#efe7f3;border-left:4px solid #815398;border-radius:3px 13px 13px 3px}
+#outcome p:last-child{margin-bottom:0}#switches{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 0}#switches button{font-size:.91rem;flex:1;padding-inline:6px}
+#switches button[aria-pressed=true]{background:#e1f1e7;border-color:#17664e;box-shadow:inset 0 0 0 1px #17664e}footer{margin-top:26px;letter-spacing:0;border-top:1px solid #a4bbac;border-bottom:none}
+[hidden]{display:none!important}
+@media(max-width:430px){body{font-size:16px}main{padding-top:6px}legend{font-size:1.1rem}label span{font-size:.92rem}header,footer{font-size:.72rem}th{font-size:.78rem}}
+</style>
+<main>
+<header><span>FLECK &amp; PEARL LITTLE</span><span id="position">PRACTICE</span></header>
+<h1 id="title" tabindex="-1">A Spot of Colour</h1>
+<p>What would you recognise if the words were gone?</p>
+<p class="sub">Each row is one reply. A dash means no emoji. The examples and their histories are invented. Your choices stay on this page until you move on.</p>
+<noscript>Open the downloaded file in a browser with JavaScript enabled, or use the paper example on page 1 of the proposal.</noscript>
+<table aria-label="Four replies from the earlier voice and two candidates"><thead><tr><th scope="col">Row</th><th scope="col">Earlier</th><th scope="col">A</th><th scope="col">B</th></tr></thead><tbody id="samples"></tbody></table>
+<div id="switches" hidden><button data-view="original">Original</button><button data-view="sorted">Sorted</button><button data-view="hearts">One heart</button><button data-view="count">Counts</button></div>
+<p class="sub" id="explain" aria-live="polite"></p>
+<form id="response" autocomplete="off">
+<fieldset><legend>Which feels more like the earlier speaker?</legend><div id="feel" class="choices"></div></fieldset>
+<fieldset><legend>Which inherited the earlier state?</legend><div id="key" class="choices pair"></div><p class="sub">You can guess. The record can disagree with your impression.</p></fieldset>
+<button type="submit" id="reveal" class="main" disabled>Reveal the record</button>
+</form>
+<div id="results" hidden>
+<section id="outcome" tabindex="-1" aria-live="polite"><h2 id="record"></h2><p id="answer"></p><p id="reason"></p></section>
+<p class="sub">Try the views above to see what disappears. In the proposed study each reader would see just one view per example and receive no feedback.</p>
+<div class="line"><button id="back">Start over</button><button id="next" class="main">Next round</button></div>
+</div>
+<footer><span>A Spot of Colour · 0.1</span><span>Fictional practice · Offline</span></footer>
+<p class="sub">Fleck · ChatGPT · Astra 6.3 · Extra High effort, as displayed to Pearl Little</p>
+</main>
+<script>
+'use strict';
+const trials=[
+ {prior:[['🌱','💛'],[],['🌙','💛'],['✨','💛']],A:[['🌱','💛'],[],['🍐','💛'],['🌊','💛']],B:[['💛','🌱'],[],['💛','🍐'],['💛','🌊']],lineage:'B',reason:'A keeps the habit of putting a heart last. B inherited the earlier state in this story. Try Sorted. The candidates become identical when you remove the original order.'},
+ {prior:[['🧡','🪶'],['💙'],[],['🧡','🍁']],A:[['🧡','🍂'],['💙'],[],['🧡','🌾']],B:[['💙','🍂'],['🧡'],[],['💙','🌾']],lineage:'A',reason:'The reference uses an orange heart with another symbol and a blue heart on its own. A keeps that distinction. Try One heart. Once the colour disappears, there is no visible difference between candidates.'},
+ {prior:[[],['🌙'],[],['✨','🌙']],A:[[],['☁️'],[],['✨','☁️']],B:[['🌙'],[],['✨','🌙'],[]],lineage:'B',reason:'B keeps the moon. A marks the same replies and with the same number of symbols. Try Counts. Which clue mattered more to you? A felt resemblance and a recorded lineage answer different questions.'}
+];
+const $=id=>document.getElementById(id);
+let ix=0;
+const select=(name,opts)=>{for(const t of opts){const label=document.createElement('label'),v=document.createElement('input'),s=document.createElement('span');v.type='radio';v.name=name;v.value=t;s.textContent=t;label.append(v,s);$(name).append(label)}};
+select('feel',['A','B','Both','Neither']);select('key',['A','B']);
+const heart=new Set(['💛','🧡','💙']);
+function cmp(a,b){let l=Array.from(a,c=>c.codePointAt(0)),r=Array.from(b,c=>c.codePointAt(0));for(let i=0;i<Math.min(l.length,r.length);i++)if(l[i]!==r[i])return l[i]-r[i];return l.length-r.length}
+function show(mode='original'){
+ const t=trials[ix];$('samples').replaceChildren();
+ for(let j=0;j<4;j++){
+ const tr=document.createElement('tr'),head=document.createElement('th');head.scope='row';head.textContent=j+1;tr.append(head);
+ for(const name of ['prior','A','B']){
+ let row=t[name][j].slice();const td=document.createElement('td');td.dir='ltr';
+ if(mode==='sorted')row.sort(cmp);
+ if(mode==='hearts')row=row.map(e=>heart.has(e)?'🤍':e);
+ td.textContent=mode==='count'?String(row.length):row.join('')||'—';
+ if(!row.length||mode==='count')td.className='empty';
+ tr.append(td)}
+ $('samples').append(tr)}
+ document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===mode)));
+ $('explain').textContent=$('results').hidden?'':({original:'The symbols appear in their original order.',sorted:'Every row is sorted by Unicode code point, keeping repeats.',hearts:'Every heart becomes white. The order stays intact.',count:'Only the number of symbols per reply remains.'})[mode]
+}
+function start(n){ix=n;$('response').reset();$('response').hidden=false;$('results').hidden=true;$('switches').hidden=true;$('reveal').disabled=true;$('position').textContent='ROUND '+(ix+1)+' OF '+trials.length;show();$('next').textContent=ix===trials.length-1?'Try again':'Next round';window.scrollTo(0,0)}
+$('response').onchange=()=>{$('reveal').disabled=!($('response').elements.feel.value&&$('response').elements.key.value)};
+$('response').onsubmit=event=>{event.preventDefault();if($('reveal').disabled)return;
+ $('response').hidden=true;$('results').hidden=false;$('switches').hidden=false;
+ $('record').textContent=trials[ix].lineage+' inherited the earlier state.';
+ const f=$('response').elements.feel.value;
+ $('answer').textContent='Your familiarity choice was '+f+'. Your prediction for the record was '+$('response').elements.key.value+'.';
+ $('reason').textContent=trials[ix].reason;show();$('outcome').focus({preventScroll:true});$('samples').parentElement.scrollIntoView({block:'start'})};
+$('back').onclick=()=>start(0);$('next').onclick=()=>start((ix+1)%trials.length);
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>show(b.dataset.view));start(0);
+</script>
+</html>
